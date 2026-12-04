@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quản trò Ma Sói – Công cụ hỗ trợ quản trò Ma Sói online</title>
+<meta name="description" content="Công cụ miễn phí cho quản trò Ma Sói: ghi tên người chơi, chọn lá bài và số lượng, gán tên vào từng chức năng và loại bài khi có người bị loại.">
+<meta name="keywords" content="quản trò ma sói, ma sói, werewolf, công cụ quản trò, bài ma sói">
+<link rel="canonical" href="https://quantromasoi.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Quản trò Ma Sói">
+<meta property="og:description" content="Ghi tên người chơi, chọn lá bài và loại bài nhanh khi quản trò Ma Sói.">
+<meta property="og:url" content="https://quantromasoi.com/">
+<meta name="robots" content="index, follow">
+<style>
+:root{--bg:#f6f4fb;--card:#fff;--tx:#1f1b2e;--mu:#6b657f;--ac:#5b3fd1;--ac2:#ede8ff;--bd:#e2ddf0;--dn:#d6455d;--ok:#2f9e6b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15121f;--card:#1f1b2e;--tx:#f0ecfb;--mu:#a49fba;--ac:#9a84ff;--ac2:#2b2542;--bd:#352f4d;--dn:#ff6b84;--ok:#4cc790}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:14px;max-width:720px;margin:0 auto}
+h1{font-size:22px;margin:6px 0 12px}
+h2{font-size:17px;margin:0 0 10px}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1;min-width:0;padding:10px 14px;border-radius:999px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+button{border:0;border-radius:999px;padding:9px 16px;font:inherit;font-weight:600;background:var(--ac);color:#fff;cursor:pointer}
+button.sec{background:var(--ac2);color:var(--ac)}
+button.dn{background:var(--dn)}
+button.sm{padding:6px 12px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:flex;align-items:center;gap:6px;background:var(--ac2);border-radius:999px;padding:5px 6px 5px 14px}
+.chip.dead{opacity:.5;text-decoration:line-through}
+.chip button{padding:3px 10px;font-size:13px}
+.item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--bd)}
+.item:first-child{border-top:0}
+.nm{font-weight:700}.fn{color:var(--mu);font-size:14px}
+.item.out{opacity:.45}.item.out .nm{text-decoration:line-through}
+label.pick{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--bd);cursor:pointer}
+label.pick:first-of-type{border-top:0}
+input[type=checkbox]{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--ac)}
+.cnt{color:var(--mu);font-size:14px}
+.hide{display:none}
+.pick{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--bd)}
+.pick:first-child{border-top:0}
+.pick:not(.on) .nm{color:var(--mu);font-weight:500}
+.qty{display:flex;align-items:center;gap:8px;flex:none}
+.qty b{min-width:22px;text-align:center}
+.gcard{padding:10px 0;border-top:1px solid var(--bd)}
+.gcard:first-child{border-top:0}
+.gcard.out{opacity:.5}
+.slot{display:flex;gap:8px;margin-top:8px;align-items:center}
+.slot.out input{text-decoration:line-through;opacity:.5}
+</style>
+</head>
+<body>
+<h1>🐺 Ma Sói – Quản trò</h1>
+<p class="cnt">Công cụ miễn phí giúp quản trò Ma Sói ghi tên người chơi, chọn lá bài, gán tên vào từng chức năng và loại bài khi có người bị loại.</p>
+
+<div class="box">
+<h2>Người chơi <span class="cnt" id="pc"></span></h2>
+<div class="row"><input id="pn" placeholder="Nhập tên người chơi" autocomplete="off"><button id="addP">Thêm</button></div>
+<div class="chips" id="players"></div>
+</div>
+
+<div id="setup" class="box">
+<h2>Chọn lá bài và số lượng <span class="cnt" id="sc"></span></h2>
+<div class="row" style="margin-bottom:8px">
+<button class="sec sm" id="all">Chọn tất cả</button>
+<button class="sec sm" id="none">Bỏ chọn</button>
+</div>
+<div class="row"><input id="cn" placeholder="Tên lá bài mới"><input id="cf" placeholder="Chức năng"><button id="addC" class="sec">Thêm lá</button></div>
+<div id="pool" style="margin-top:8px"></div>
+<div class="row" style="margin-top:12px"><button id="start">Bắt đầu ván</button></div>
+</div>
+
+<datalist id="pl"></datalist>
+<div id="game" class="box hide">
+<h2>Lá bài đang chơi <span class="cnt" id="gc"></span></h2>
+<div id="cards"></div>
+<div class="row" style="margin-top:12px"><button class="sec" id="back">Quay lại chọn bài</button></div>
+</div>
+
+<script>
+const DEF=[
+["Dân làng","Không có chức năng, biểu quyết tìm sói."],
+["Sói","Mỗi đêm cùng bầy sói chọn một người để cắn."],
+["Tiên tri","Mỗi đêm xem được một người là sói hay không."],
+["Bảo vệ","Mỗi đêm bảo vệ một người khỏi bị sói cắn."],
+["Thợ săn","Khi chết, được bắn chết một người khác."],
+["Phù thủy","Có một bình cứu và một bình độc, mỗi loại dùng một lần."],
+["Cupid","Đêm đầu ghép đôi hai người, một người chết người kia chết theo."],
+["Cô bé","Được lén nhìn trộm lúc sói thức dậy."],
+["Trưởng làng","Phiếu bầu tính gấp đôi."],
+["Thằng ngố","Thắng nếu bị dân làng treo cổ."],
+["Kẻ trộm","Đêm đầu được đổi lá bài với một lá bài thừa."],
+["Sói Mẹ","Biến một người thành sói thường."],
+["Sói Băng","Mỗi đêm đóng băng một người."],
+["Sói Già","Khi còn sống, bầy sói cắn hai người mỗi đêm."],
+["Sói Dự Bị","Thế chỗ khi có một sói chết."],
+["Phản Bội","Là dân nhưng thắng chung với sói."],
+["Sói đơn độc","Thắng khi là người sống sót cuối cùng."],
+["Người thổi sáo","Mỗi đêm mê hoặc hai người, thắng khi mê hoặc tất cả."],
+["Thiên thần","Thắng nếu bị loại ngay vòng đầu."]
+];
+let S={players:[],cards:DEF.map(([n,f])=>({n,f,q:0,out:0})),playing:false};
+const $=id=>document.getElementById(id);
+try{const r=localStorage.getItem("masoi");if(r)S=JSON.parse(r)}catch(e){}
+function sync(){S.cards.forEach(c=>{if(c.q===undefined)c.q=c.sel?1:0;if(!Array.isArray(c.sl))c.sl=[];while(c.sl.length<c.q)c.sl.push({n:"",out:false});c.sl.length=Math.max(c.q,0)})}
+sync();
+function save(){try{localStorage.setItem("masoi",JSON.stringify(S))}catch(e){}}
+function esc(t){return t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function render(){
+ sync();
+ $("pc").textContent="("+S.players.filter(p=>!p.out).length+"/"+S.players.length+" còn sống)";
+ $("players").innerHTML=S.players.map((p,i)=>`<div class="chip ${p.out?"dead":""}"><span>${esc(p.n)}</span><button class="sec sm" data-t="${i}">${p.out?"Hồi":"Loại"}</button><button class="dn sm" data-d="${i}">✕</button></div>`).join("");
+ $("setup").classList.toggle("hide",S.playing);
+ $("pl").innerHTML=S.players.map(p=>`<option value="${esc(p.n)}">`).join("");
+ $("game").classList.toggle("hide",!S.playing);
+ $("sc").textContent="(tổng "+S.cards.reduce((a,c)=>a+c.q,0)+" lá)";
+ $("pool").innerHTML=S.cards.map((c,i)=>`<div class="pick ${c.q?"on":""}"><div><span class="nm">${esc(c.n)}</span><br><span class="fn">${esc(c.f)}</span></div><div class="qty"><button class="sec sm" data-q="${i}" data-v="-1">−</button><b>${c.q}</b><button class="sec sm" data-q="${i}" data-v="1">+</button></div></div>`).join("");
+ const g=S.cards.map((c,i)=>({c,i})).filter(x=>x.c.q>0);
+ $("gc").textContent="("+g.reduce((a,x)=>a+x.c.sl.filter(s=>!s.out).length,0)+"/"+g.reduce((a,x)=>a+x.c.q,0)+" còn lại)";
+ $("cards").innerHTML=g.map(({c,i})=>{const r=c.sl.filter(s=>!s.out).length;return `<div class="gcard ${r?"":"out"}"><div class="nm">${esc(c.n)} <span class="cnt">còn ${r}/${c.q}</span></div><div class="fn">${esc(c.f)}</div>${c.sl.map((s,j)=>`<div class="slot ${s.out?"out":""}"><input data-n="${i}:${j}" list="pl" value="${esc(s.n)}" placeholder="Tên người chơi"><button class="${s.out?"sec":"dn"} sm" data-o="${i}:${j}">${s.out?"Hoàn":"Loại"}</button></div>`).join("")}</div>`}).join("");
+ save();
+}
+function addP(){const v=$("pn").value.trim();if(!v)return;S.players.push({n:v,out:false});$("pn").value="";render();$("pn").focus()}
+$("addP").onclick=addP;
+$("pn").onkeydown=e=>{if(e.key==="Enter")addP()};
+$("addC").onclick=()=>{const n=$("cn").value.trim();if(!n)return;S.cards.push({n,f:$("cf").value.trim(),q:1,out:0});$("cn").value="";$("cf").value="";render()};
+$("all").onclick=()=>{S.cards.forEach(c=>c.q=Math.max(1,c.q));render()};
+$("none").onclick=()=>{S.cards.forEach(c=>c.q=0);render()};
+$("start").onclick=()=>{S.cards.forEach(c=>c.sl.forEach(s=>s.out=false));S.players.forEach(p=>p.out=false);S.playing=true;render()};
+$("back").onclick=()=>{S.playing=false;render()};
+document.addEventListener("input",e=>{const n=e.target.dataset&&e.target.dataset.n;if(n===undefined)return;const [i,j]=n.split(":");S.cards[i].sl[j].n=e.target.value;save()});
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ const d=b.dataset;
+ if(d.t!==undefined){S.players[d.t].out=!S.players[d.t].out;render()}
+ else if(d.d!==undefined){S.players.splice(d.d,1);render()}
+ else if(d.o!==undefined){const [i,j]=d.o.split(":");const s=S.cards[i].sl[j];s.out=!s.out;const nm=s.n.trim().toLowerCase();const p=nm&&S.players.find(p=>p.n.trim().toLowerCase()===nm);if(p)p.out=s.out;render()}
+ else if(d.q!==undefined){const c=S.cards[d.q];c.q=Math.max(0,Math.min(99,c.q+Number(d.v)));c.out=Math.min(c.out,c.q);render()}
+});
+
+render();
+</script>
+</body>
+</html>
